@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHMS Cloud Gateway</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a1020;--panel:#111a2f;--panel2:#16213a;--line:#223153;--txt:#e8eefc;--mut:#8fa0c4;--hr:#22d36b;--sp:#22d3ee;--tp:#fb923c;--bad:#ef4444;--warn:#f59e0b;--ok:#22c55e;--r:16px}
+[data-theme=light]{--bg:#eef2f9;--panel:#ffffff;--panel2:#f5f7fc;--line:#dce4f2;--txt:#0f1b33;--mut:#5b6b8c;--hr:#0f9f4f;--sp:#0891b2;--tp:#ea580c}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;line-height:1.4}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:240px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#16a34a,#0891b2);display:grid;place-items:center;box-shadow:0 6px 18px rgba(8,145,178,.35)}
+h1{font-size:20px;letter-spacing:.2px}
+.sub{font-size:12.5px;color:var(--mut)}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;color:var(--txt)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:ping 1.6s infinite}
+.pill.off .dot{background:var(--bad)}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.bars{display:flex;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:4px;background:var(--line);border-radius:1px}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:10px}.bars i:nth-child(4){height:14px}
+.bars i.on{background:var(--ok)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:8px 14px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--sp)}
+.btn.pri{background:linear-gradient(135deg,#16a34a,#0891b2);border:0;color:#fff}
+.btn.dng{border-color:rgba(239,68,68,.5);color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:12px}
+#banner{border-radius:var(--r);padding:14px 18px;font-weight:700;display:flex;align-items:center;gap:12px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
+#banner.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.45);color:var(--ok)}
+#banner.alert{background:rgba(239,68,68,.14);border-color:var(--bad);color:var(--bad);animation:flash 1s infinite}
+#banner.warn{background:rgba(245,158,11,.13);border-color:var(--warn);color:var(--warn)}
+#banner.off{color:var(--mut)}
+@keyframes flash{50%{background:rgba(239,68,68,.28)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.patient{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.patient label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.6px}
+input[type=text],input[type=number],input[type=password]{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:8px 10px;font-size:14px;width:100%}
+.patient>div{flex:1;min-width:130px}
+.patient .acts{display:flex;gap:8px;flex:0 0 auto;min-width:0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--c)}
+.card.alarm{border-color:var(--bad);animation:glow 1s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(239,68,68,.25)}}
+.card .top{display:flex;justify-content:space-between;align-items:center}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);font-weight:600}
+.chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel2);color:var(--mut)}
+.chip.ok{background:rgba(34,197,94,.15);color:var(--ok)}
+.chip.bad{background:rgba(239,68,68,.18);color:var(--bad)}
+.chip.warn{background:rgba(245,158,11,.18);color:var(--warn)}
+.val{font-size:48px;font-weight:800;color:var(--c);line-height:1.1;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.val small{font-size:16px;font-weight:600;color:var(--mut);margin-left:6px}
+.val.beat{animation:beat .5s}
+@keyframes beat{30%{transform:scale(1.06)}}
+.lim{font-size:12px;color:var(--mut);margin:2px 0 8px}
+canvas.sp{width:100%;height:56px;display:block}
+.sens li{list-style:none;display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.sens li:last-child{border:0}
+.sens b{font-weight:600}
+.tag{font-size:12px;font-weight:700}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}.tag.mut{color:var(--mut)}
+.ecgwrap{background:#050b14;border-radius:12px;position:relative;border:1px solid var(--line);overflow:hidden}
+#ecg{width:100%;height:260px;display:block}
+.ecgmsg{position:absolute;inset:0;display:none;place-items:center;color:#f87171;font-weight:700;font-size:18px;background:rgba(5,11,20,.55)}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}
+.fld{margin-bottom:14px}
+.fl{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;font-weight:600}
+.num{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}
+.num input{width:84px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--sp)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px dashed var(--line);font-weight:600;font-size:14px}
+.sw small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.tg{position:relative;width:46px;height:26px;flex:0 0 auto}
+.tg input{opacity:0;width:0;height:0}
+.tg span{position:absolute;inset:0;background:var(--line);border-radius:26px;cursor:pointer;transition:.2s}
+.tg span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.tg input:checked+span{background:var(--ok)}
+.tg input:checked+span::before{transform:translateX(20px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:12px;color:var(--mut);margin-top:10px}
+#events{max-height:380px;overflow:auto}
+.ev{display:flex;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px;align-items:flex-start}
+.ev time{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px;flex:0 0 74px;padding-top:1px}
+.ev i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:var(--sp)}
+.ev.k1 i{background:var(--bad)}.ev.k1 span{font-weight:600}
+.empty{color:var(--mut);text-align:center;padding:26px 0;font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:9;border:1px solid #334155}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
+.demo{background:var(--warn);color:#000;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:20;padding:16px}
+.modal.show{display:grid}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;width:100%;max-width:520px}
+.mf{margin-bottom:12px;flex:1}.mf label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.6px}
+.mrow{display:flex;gap:10px}
+code{font-size:11.5px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+@media(max-width:1000px){.grid4{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr}.val{font-size:42px}}
+@media print{body{background:#fff;color:#000}.btn,.theme,#settingsPanel,.acts,#toast,.noprint{display:none!important}.panel,.card{break-inside:avoid;border-color:#bbb;background:#fff}.val{color:#000}#ecg{height:200px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" opacity=".55"/><path d="M3 12h4l2-4 3 8 2-4h7"/></svg></div>
+    <div><h1>SHMS Cloud Gateway <span class="demo" id="demoTag">DEMO DATA</span></h1><div class="sub">Remote patient monitoring via EMQX MQTT &middot; works from anywhere with internet</div></div>
+  </div>
+  <div class="meta">
+    <div class="pill off" id="conn"><span class="dot"></span><span id="connTxt">Connecting&hellip;</span></div>
+    <div class="bars" id="bars" title="WiFi signal"><i></i><i></i><i></i><i></i></div>
+    <span id="ip">&ndash;</span><span>&bull;</span><span>Uptime <b id="up">&ndash;</b></span>
+    <button class="btn sm" id="cfgBtn">&#9881; Broker</button><button class="btn sm theme" id="themeBtn">Theme</button>
+  </div>
+</header>
+
+<div id="banner" class="off"><span id="bannerTxt">Connecting to device&hellip;</span></div>
+
+<div class="panel patient">
+  <div><label for="pName">Patient name</label><input type="text" id="pName" placeholder="Full name"></div>
+  <div style="max-width:100px"><label for="pAge">Age</label><input type="text" id="pAge" placeholder="Years"></div>
+  <div style="max-width:160px"><label for="pId">Patient ID</label><input type="text" id="pId" placeholder="e.g. P-0001"></div>
+  <div class="acts"><button class="btn" id="csvBtn">&#11015; Export CSV</button><button class="btn" id="printBtn">&#128424; Print report</button></div>
+</div>
+
+<div class="grid4">
+  <div class="card" id="cHr" style="--c:var(--hr)">
+    <div class="top"><span class="lbl">Heart rate</span><span class="chip" id="chHr">--</span></div>
+    <div class="val" id="vHr">--<small>BPM</small></div>
+    <div class="lim" id="lHr">&nbsp;</div>
+    <canvas class="sp" id="sHr"></canvas>
+  </div>
+  <div class="card" id="cSp" style="--c:var(--sp)">
+    <div class="top"><span class="lbl">Blood oxygen (SpO&#8322;)</span><span class="chip" id="chSp">--</span></div>
+    <div class="val" id="vSp">--<small>%</small></div>
+    <div class="lim" id="lSp">&nbsp;</div>
+    <canvas class="sp" id="sSp"></canvas>
+  </div>
+  <div class="card" id="cTp" style="--c:var(--tp)">
+    <div class="top"><span class="lbl">Body temperature</span><span class="chip" id="chTp">--</span></div>
+    <div class="val" id="vTp">--<small>&deg;C</small></div>
+    <div class="lim" id="lTp">&nbsp;</div>
+    <canvas class="sp" id="sTp"></canvas>
+  </div>
+  <div class="card" style="--c:#a78bfa">
+    <div class="top"><span class="lbl">System status</span></div>
+    <ul class="sens" id="sens" style="margin-top:8px"></ul>
+  </div>
+</div>
+
+<div class="panel">
+  <h2><span>ECG &middot; Lead I &middot; 250 Hz</span><span><button class="btn sm" id="frzBtn">&#10074;&#10074; Freeze</button></span></h2>
+  <div class="ecgwrap"><canvas id="ecg"></canvas><div class="ecgmsg" id="ecgMsg">LEADS OFF &mdash; attach electrodes</div></div>
+</div>
+
+<div class="two">
+  <div class="panel" id="settingsPanel">
+    <h2><span>Alarm limits</span></h2>
+    <div id="fields"></div>
+    <div class="sw"><div>Buzzer enabled<small>Turn off to silence the buzzer (red LED still works)</small></div><label class="tg"><input type="checkbox" id="buzzer" checked><span></span></label></div>
+    <div class="row">
+      <button class="btn pri" id="saveBtn">Save to device</button>
+      <button class="btn" id="defBtn">Load defaults</button>
+      <button class="btn dng" id="testBtn">Test alarm</button>
+    </div>
+    <p class="hint">When a limit is crossed the <b>red LED</b> turns on and the <b>buzzer</b> sounds. The <b>green LED</b> blinks with each heartbeat. Limits are stored on the device and survive power loss.</p>
+  </div>
+  <div class="panel">
+    <h2><span>Alert log</span><span class="lbl" id="evCount"></span></h2>
+    <div id="events"><div class="empty">No events yet</div></div>
+  </div>
+</div>
+
+<footer>Smart Healthcare Monitoring System &middot; Not a certified medical device &mdash; for educational/demonstration use only.</footer>
+</div>
+<div id="modal" class="modal"><div class="mbox">
+  <h2 style="margin-bottom:14px">EMQX broker connection</h2>
+  <div class="mf"><label>Broker host</label><input type="text" id="mHost"></div>
+  <div class="mrow"><div class="mf"><label>WebSocket TLS port</label><input type="text" id="mPort"></div><div class="mf"><label>Device ID</label><input type="text" id="mDev"></div></div>
+  <div class="mrow"><div class="mf"><label>Username</label><input type="text" id="mUser" autocomplete="off"></div><div class="mf"><label>Password</label><input type="password" id="mPass" autocomplete="off"></div></div>
+  <p class="hint">Device ID must match <code>DEVICE_ID</code> in the ESP32 firmware. Topics used: <code id="mTopics"></code></p>
+  <div class="row"><button class="btn pri" id="mSave">Save &amp; connect</button><button class="btn" id="mClose">Close</button><button class="btn dng" id="mReset">Reset</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const DEMO=/[?&]demo/.test(location.search);
+const DEF={hrLow:50,hrHigh:120,spo2Low:90,tempHigh:38.0,buzzer:true};
+const MAXH=300,NAMES=['Low heart rate','High heart rate','Low SpO\u2082','High temperature','ECG leads off'];
+const FIELDS=[
+ {id:'hrLow',label:'Low heart rate',unit:'BPM',min:20,max:100,step:1},
+ {id:'hrHigh',label:'High heart rate',unit:'BPM',min:80,max:220,step:1},
+ {id:'spo2Low',label:'Low SpO\u2082',unit:'%',min:70,max:99,step:1},
+ {id:'tempHigh',label:'High temperature',unit:'\u00b0C',min:30,max:45,step:0.1}];
+let cfg={...DEF},dirty=false,online=false,upNow=0,ecgSeq=0,frozen=false,flags={leadsOff:false,finger:false,poxOK:true};
+const Hh={hr:[],sp:[],tp:[]},rows=[],q=[],N=1250,buf=new Array(N).fill(0);
+let primed=false,scale=600,lastT=performance.now(),lastBeatTxt='';
+
+/* ---------- API (real device or built-in demo) ---------- */
+async function api(p,o){return DEMO?demoApi(p,o):mqttApi(p,o);}
+
+/* ---------- MQTT transport (EMQX over secure WebSocket) ---------- */
+const MQ_DEF={host:'oe68611e.ala.asia-southeast1.emqxsl.com',port:'8084',dev:'esp32-01',user:'shms_user',pass:'hamza.491'};
+let mq={cfg:{...MQ_DEF},client:null,state:'idle',err:'',tel:null,telAt:0,devOnline:false,ecgPend:[],ecgSeq:0,ev:{up:0,ev:[]}};
+try{Object.assign(mq.cfg,JSON.parse(localStorage.getItem('mqcfg')||'{}'));}catch(e){}
+const base=()=>'shms/'+mq.cfg.dev;
+function mqConnect(){
+  if(DEMO)return;
+  if(mq.client){try{mq.client.end(true);}catch(e){}mq.client=null;}
+  mq.tel=null;mq.devOnline=false;mq.ecgPend=[];mq.state='connecting';mq.err='';
+  const c=mq.cfg;
+  try{
+    mq.client=mqtt.connect('wss://'+c.host+':'+c.port+'/mqtt',{username:c.user,password:c.pass,clientId:'shms-web-'+Math.random().toString(16).slice(2,10),clean:true,reconnectPeriod:4000,connectTimeout:10000,keepalive:30});
+  }catch(e){mq.state='error';mq.err=String(e.message||e);return;}
+  const k=mq.client;
+  k.on('connect',()=>{mq.state='connected';mq.err='';k.subscribe([base()+'/telemetry',base()+'/ecg',base()+'/events',base()+'/status'],{qos:0});});
+  k.on('reconnect',()=>{if(mq.state!=='connected')mq.state='connecting';});
+  k.on('close',()=>{mq.state='closed';});
+  k.on('offline',()=>{mq.state='closed';});
+  k.on('error',e=>{mq.state='error';mq.err=String(e.message||e);});
+  k.on('message',(t,m)=>{
+    const s=t.slice(base().length+1);let txt=m.toString();
+    if(s==='status'){mq.devOnline=txt==='online';if(!mq.devOnline)mq.tel=null;return;}
+    let j;try{j=JSON.parse(txt);}catch(e){return;}
+    if(s==='telemetry'){mq.tel=j;mq.telAt=Date.now();mq.devOnline=true;}
+    else if(s==='ecg'){mq.ecgSeq=j.seq;for(const v of j.s)mq.ecgPend.push(v);if(mq.ecgPend.length>1500)mq.ecgPend.splice(0,mq.ecgPend.length-600);}
+    else if(s==='events'){mq.ev=j;}
+  });
+}
+async function mqttApi(p,o){
+  if(p.startsWith('/api/data')){
+    if(mq.state!=='connected')throw new Error('broker '+mq.state);
+    if(!mq.tel||Date.now()-mq.telAt>5000)throw new Error('device offline');
+    return {...mq.tel,ip:'EMQX \u00b7 '+mq.cfg.dev};
+  }
+  if(p.startsWith('/api/ecg')){const s=mq.ecgPend.splice(0);return{seq:mq.ecgSeq,s};}
+  if(p.startsWith('/api/events'))return mq.ev;
+  if(p.startsWith('/api/settings')||p.startsWith('/api/test')){
+    if(mq.state!=='connected')throw new Error('broker offline');
+    if(p.startsWith('/api/test'))mq.client.publish(base()+'/cmd/test','1',{qos:1});
+    else{const u=new URLSearchParams(o.body);mq.client.publish(base()+'/cmd/settings',JSON.stringify({hrLow:+u.get('hrLow'),hrHigh:+u.get('hrHigh'),spo2Low:+u.get('spo2Low'),tempHigh:+u.get('tempHigh'),buzzer:u.get('buzzer')==='1'}),{qos:1});}
+    return{ok:true};
+  }
+  throw new Error('404');
+}
+function mqReason(){
+  if(mq.state==='connected')return mq.devOnline?'Device offline \u2014 waiting for the ESP32 to publish (check its WiFi / power)':'Waiting for device\u2026';
+  if(mq.state==='error'||mq.state==='closed')return 'Cannot reach EMQX broker'+(mq.err?' ('+mq.err+')':'')+' \u2014 check host, credentials and internet';
+  return 'Connecting to EMQX broker\u2026';
+}
+/* config modal */
+function mqOpen(){const c=mq.cfg;$('#mHost').value=c.host;$('#mPort').value=c.port;$('#mDev').value=c.dev;$('#mUser').value=c.user;$('#mPass').value=c.pass;updTopics();$('#modal').classList.add('show');}
+function updTopics(){$('#mTopics').textContent='shms/'+($('#mDev').value||'?')+'/{telemetry,ecg,events,status,cmd/*}';}
+function g(x,c,w){return Math.exp(-((x-c)*(x-c))/(2*w*w));}
+function ecgWave(p){return 90*g(p,.17,.03)-110*g(p,.305,.010)+1100*g(p,.32,.012)-230*g(p,.34,.012)+260*g(p,.55,.05);}
+const demo={t0:Date.now(),cfg:{...DEF},ev:[],prev:0,ph:0,hr:72};
+function dEv(k,m){demo.ev.unshift({t:Math.floor((Date.now()-demo.t0)/1000),k,m});demo.ev.length=Math.min(demo.ev.length,20);}
+dEv(0,'System started (demo)');
+function dVit(){
+  const s=(Date.now()-demo.t0)/1000,c=s%100,k=demo.cfg;
+  const hr=Math.round(74+8*Math.sin(s/8)+(c>72&&c<88?58:0));
+  const spo2=Math.round(97.5+1.2*Math.sin(s/5)-(c>40&&c<50?9:0));
+  const temp=+(36.7+.25*Math.sin(s/20)).toFixed(1);
+  let m=0;if(hr<k.hrLow)m|=1;if(hr>k.hrHigh)m|=2;if(spo2<k.spo2Low)m|=4;if(temp>k.tempHigh)m|=8;
+  const r=m&~demo.prev;
+  if(r&1)dEv(1,'Low heart rate: '+hr+' BPM');if(r&2)dEv(1,'High heart rate: '+hr+' BPM');
+  if(r&4)dEv(1,'Low SpO\u2082: '+spo2+' %');if(r&8)dEv(1,'High temperature: '+temp+' \u00b0C');
+  if(demo.prev&&!m)dEv(0,'Back to normal');
+  demo.prev=m;demo.hr=hr;return{hr,spo2,temp,mask:m,s:Math.floor(s)};
+}
+async function demoApi(p,o){
+  await new Promise(r=>setTimeout(r,30));
+  if(p.startsWith('/api/data')){const v=dVit();return{hr:v.hr,spo2:v.spo2,temp:v.temp,finger:true,leadsOff:false,poxOK:true,mlxOK:true,mask:v.mask,up:v.s,rssi:-52,ip:'Demo mode',cfg:demo.cfg};}
+  if(p.startsWith('/api/ecg')){
+    const total=Math.floor((Date.now()-demo.t0)/4);
+    const start=(ecgSeq<=0||total-ecgSeq>1000)?total-250:ecgSeq,s=[];
+    for(let i=start;i<total;i++){demo.ph=(demo.ph+.004*demo.hr/60)%1;s.push(Math.round(ecgWave(demo.ph)+(Math.random()-.5)*16));}
+    return{seq:total,s};
+  }
+  if(p.startsWith('/api/events'))return{up:Math.floor((Date.now()-demo.t0)/1000),ev:demo.ev};
+  if(p.startsWith('/api/settings')){const u=new URLSearchParams(o.body);demo.cfg={hrLow:+u.get('hrLow'),hrHigh:+u.get('hrHigh'),spo2Low:+u.get('spo2Low'),tempHigh:+u.get('tempHigh'),buzzer:u.get('buzzer')==='1'};return{ok:true};}
+  if(p.startsWith('/api/test')){dEv(0,'Alarm test');return{ok:true};}
+  throw new Error('404');
+}
+
+/* ---------- helpers ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
+function fmtUp(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+'h ':'')+m+'m '+(s%60)+'s';}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return d;}
+function chip(id,t,cls){const e=$(id);e.textContent=t;e.className='chip '+(cls||'');}
+function push(a,v){a.push(v);if(a.length>MAXH)a.shift();}
+
+function spark(id,arr,lines,color){
+  const c=$(id),d=fit(c),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);
+  const vals=arr.filter(v=>v!=null);if(vals.length<2)return;
+  let lo=Math.min(...vals,...lines),hi=Math.max(...vals,...lines);const pad=(hi-lo)*.15||1;lo-=pad;hi+=pad;
+  const Y=v=>H-(v-lo)/(hi-lo)*H,n=arr.length;
+  x.setLineDash([4*d,4*d]);x.strokeStyle='rgba(239,68,68,.6)';x.lineWidth=d;
+  lines.forEach(v=>{x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();});
+  x.setLineDash([]);x.strokeStyle=color;x.lineWidth=2*d;x.lineJoin='round';x.beginPath();let pen=false;
+  arr.forEach((v,i)=>{if(v==null){pen=false;return;}const px=W-(n-1-i)/(MAXH-1)*W;if(pen)x.lineTo(px,Y(v));else{x.moveTo(px,Y(v));pen=true;}});
+  x.stroke();
+}
+
+/* ---------- settings UI ---------- */
+$('#fields').innerHTML=FIELDS.map(f=>`<div class="fld"><div class="fl"><label for="${f.id}">${f.label}</label><div class="num"><input type="number" id="${f.id}" min="${f.min}" max="${f.max}" step="${f.step}"><span>${f.unit}</span></div></div><input type="range" id="${f.id}_r" min="${f.min}" max="${f.max}" step="${f.step}"></div>`).join('');
+FIELDS.forEach(f=>{
+  const n=$('#'+f.id),r=$('#'+f.id+'_r');
+  n.oninput=()=>{r.value=n.value;dirty=true;};
+  r.oninput=()=>{n.value=r.value;dirty=true;};
+});
+$('#buzzer').onchange=()=>dirty=true;
+function fillInputs(c){FIELDS.forEach(f=>{$('#'+f.id).value=c[f.id];$('#'+f.id+'_r').value=c[f.id];});$('#buzzer').checked=!!c.buzzer;}
+function readInputs(){const o={};FIELDS.forEach(f=>o[f.id]=parseFloat($('#'+f.id).value));o.buzzer=$('#buzzer').checked;return o;}
+$('#saveBtn').onclick=async()=>{
+  const o=readInputs();
+  for(const f of FIELDS){if(isNaN(o[f.id])||o[f.id]<f.min||o[f.id]>f.max)return toast(f.label+' must be '+f.min+' to '+f.max);}
+  if(o.hrLow>=o.hrHigh)return toast('Low heart rate must be below high heart rate');
+  const b=new URLSearchParams({hrLow:o.hrLow,hrHigh:o.hrHigh,spo2Low:o.spo2Low,tempHigh:o.tempHigh,buzzer:o.buzzer?1:0});
+  try{await api('/api/settings',{method:'POST',body:b});dirty=false;toast('Limits saved to device');}catch(e){toast('Could not reach the device');}
+};
+$('#defBtn').onclick=()=>{fillInputs(DEF);dirty=true;toast('Defaults loaded \u2014 press Save to apply');};
+$('#testBtn').onclick=async()=>{try{await api('/api/test',{method:'POST'});toast('Test alarm sent');}catch(e){toast('Could not reach the device');}};
+
+/* ---------- patient + export ---------- */
+['pName','pAge','pId'].forEach(id=>{
+  try{$('#'+id).value=localStorage.getItem(id)||'';}catch(e){}
+  $('#'+id).oninput=()=>{try{localStorage.setItem(id,$('#'+id).value);}catch(e){}};
+});
+$('#printBtn').onclick=()=>window.print();
+$('#csvBtn').onclick=()=>{
+  if(!rows.length)return toast('No readings recorded yet');
+  const head=`Patient,${$('#pName').value}\nAge,${$('#pAge').value}\nID,${$('#pId').value}\n\nTime,Heart rate (BPM),SpO2 (%),Temperature (C)\n`;
+  const blob=new Blob([head+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vitals-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.csv';a.click();
+};
+$('#frzBtn').onclick=()=>{frozen=!frozen;$('#frzBtn').innerHTML=frozen?'&#9654; Resume':'&#10074;&#10074; Freeze';};
+$('#themeBtn').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('theme',h.dataset.theme);}catch(e){}};
+try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+if(DEMO)$('#demoTag').style.display='inline-block';
+
+/* ---------- render ---------- */
+function setConn(on,txt){online=on;$('#conn').className='pill '+(on?'on':'off');$('#connTxt').textContent=txt;}
+function render(d){
+  setConn(true,DEMO?'Live':'Live \u00b7 EMQX');upNow=d.up;
+  $('#ip').textContent=d.ip||'';$('#up').textContent=fmtUp(d.up);
+  const lv=d.rssi>-55?4:d.rssi>-65?3:d.rssi>-75?2:d.rssi<0?1:0;
+  [...$('#bars').children].forEach((b,i)=>b.classList.toggle('on',i<lv));
+  cfg=d.cfg;if(!dirty)fillInputs(cfg);
+  flags={leadsOff:d.leadsOff,finger:d.finger,poxOK:d.poxOK};
+  const m=d.mask,hrOk=d.finger&&d.hr>0,spOk=d.finger&&d.spo2>0,tpOk=d.temp!=null;
+
+  // heart rate
+  $('#vHr').innerHTML=(hrOk?d.hr:(d.finger?'&hellip;':'--'))+'<small>BPM</small>';
+  $('#lHr').textContent='Alarm if below '+cfg.hrLow+' or above '+cfg.hrHigh+' BPM';
+  $('#cHr').classList.toggle('alarm',!!(m&3));
+  if(!d.poxOK)chip('#chHr','No sensor','warn');else if(!d.finger)chip('#chHr','No finger','');else if(m&1)chip('#chHr','LOW','bad');else if(m&2)chip('#chHr','HIGH','bad');else chip('#chHr',hrOk?'Normal':'Measuring','ok');
+  // spo2
+  $('#vSp').innerHTML=(spOk?d.spo2:(d.finger?'&hellip;':'--'))+'<small>%</small>';
+  $('#lSp').textContent='Alarm if below '+cfg.spo2Low+' %';
+  $('#cSp').classList.toggle('alarm',!!(m&4));
+  if(!d.poxOK)chip('#chSp','No sensor','warn');else if(!d.finger)chip('#chSp','No finger','');else if(m&4)chip('#chSp','LOW','bad');else chip('#chSp',spOk?'Normal':'Measuring','ok');
+  // temp
+  $('#vTp').innerHTML=(tpOk?d.temp.toFixed(1):'--')+'<small>&deg;C</small>';
+  $('#lTp').textContent='Alarm if above '+Number(cfg.tempHigh).toFixed(1)+' \u00b0C';
+  $('#cTp').classList.toggle('alarm',!!(m&8));
+  if(!d.mlxOK)chip('#chTp','No sensor','warn');else if(m&8)chip('#chTp','HIGH','bad');else chip('#chTp',tpOk?'Normal':'Reading','ok');
+
+  push(Hh.hr,hrOk?d.hr:null);push(Hh.sp,spOk?d.spo2:null);push(Hh.tp,tpOk?d.temp:null);
+  spark('#sHr',Hh.hr,[cfg.hrLow,cfg.hrHigh],css('--hr'));
+  spark('#sSp',Hh.sp,[cfg.spo2Low],css('--sp'));
+  spark('#sTp',Hh.tp,[cfg.tempHigh],css('--tp'));
+  if(hrOk||spOk||tpOk){rows.push([new Date().toLocaleString('sv-SE'),hrOk?d.hr:'',spOk?d.spo2:'',tpOk?d.temp.toFixed(1):'']);if(rows.length>20000)rows.shift();}
+  if(hrOk){const t=String(d.hr);if(t!==lastBeatTxt){lastBeatTxt=t;}$('#vHr').classList.remove('beat');void $('#vHr').offsetWidth;$('#vHr').classList.add('beat');}
+
+  // system list
+  const it=(n,ok,yes,no)=>`<li><b>${n}</b><span class="tag ${ok?'ok':'bad'}">${ok?yes:no}</span></li>`;
+  $('#sens').innerHTML=it('ECG electrodes',!d.leadsOff,'Connected','Leads off')+it('MAX30102 (HR / SpO\u2082)',d.poxOK,'Online','Not found')+it('MLX90614 (Temp)',d.mlxOK,'Online','Not found')+
+    `<li><b>Finger on sensor</b><span class="tag ${d.finger?'ok':'mut'}">${d.finger?'Yes':'No'}</span></li><li><b>Buzzer</b><span class="tag ${cfg.buzzer?'ok':'mut'}">${cfg.buzzer?'Enabled':'Muted'}</span></li>`;
+  $('#ecgMsg').style.display=d.leadsOff?'grid':'none';
+
+  // banner
+  const b=$('#banner'),vit=m&15;
+  if(vit){b.className='alert';$('#bannerTxt').textContent='\u26a0 ALERT: '+NAMES.filter((n,i)=>vit&(1<<i)).join(' \u00b7 ');}
+  else if(m&16){b.className='warn';$('#bannerTxt').textContent='ECG electrodes disconnected \u2014 attach the leads to the patient';}
+  else if(!d.finger&&d.poxOK){b.className='ok';$('#bannerTxt').textContent='\u2713 System online \u2014 place a finger on the pulse sensor to start measuring';}
+  else{b.className='ok';$('#bannerTxt').textContent='\u2713 All monitored vitals are within the set limits';}
+}
+function setOffline(){setConn(false,DEMO?'Offline':(mq.state==='connected'?'Device offline':'Broker offline'));const b=$('#banner');b.className='off';$('#bannerTxt').textContent=DEMO?'Offline':mqReason();$('#ecgMsg').style.display='none';}
+
+/* ---------- polling ---------- */
+async function pollData(){try{render(await api('/api/data'));}catch(e){setOffline();}setTimeout(pollData,1000);}
+async function pollEcg(){try{const d=await api('/api/ecg?since='+ecgSeq);ecgSeq=d.seq;for(const v of d.s)q.push(v);if(q.length>1500)q.splice(0,q.length-600);}catch(e){}setTimeout(pollEcg,300);}
+async function pollEvents(){
+  try{
+    const d=await api('/api/events'),box=$('#events');
+    $('#evCount').textContent=d.ev.length+' event'+(d.ev.length===1?'':'s');
+    if(!d.ev.length){box.innerHTML='<div class="empty">No events yet</div>';}
+    else box.innerHTML=d.ev.map(e=>{const ts=new Date(Date.now()-(d.up-e.t)*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});return `<div class="ev k${e.k}"><time>${ts}</time><i></i><span>${e.m}</span></div>`;}).join('');
+  }catch(e){}
+  setTimeout(pollEvents,3000);
+}
+
+/* ---------- ECG canvas ---------- */
+function drawEcg(now){
+  const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+  if(!frozen){
+    if(!primed&&q.length>=60)primed=true;
+    if(primed){
+      let n=Math.round(dt*250);if(q.length>150)n+=Math.ceil((q.length-100)/10);
+      if(n>q.length)n=q.length;
+      for(let i=0;i<n;i++){buf.push(q.shift());buf.shift();}
+      if(!q.length)primed=false;
+    }
+  }
+  const c=$('#ecg'),d=fit(c),x=c.getContext('2d'),W=c.width,H=c.height;
+  x.fillStyle='#050b14';x.fillRect(0,0,W,H);
+  const sx=W/N,small=10*sx,big=50*sx;
+  x.lineWidth=d;x.strokeStyle='rgba(34,197,94,.10)';x.beginPath();
+  for(let i=0;i*small<=W;i++){x.moveTo(i*small,0);x.lineTo(i*small,H);}
+  for(let i=0;i*small<=H;i++){x.moveTo(0,i*small);x.lineTo(W,i*small);}
+  x.stroke();x.strokeStyle='rgba(34,197,94,.25)';x.beginPath();
+  for(let i=0;i*big<=W;i++){x.moveTo(i*big,0);x.lineTo(i*big,H);}
+  for(let i=0;i*big<=H;i++){x.moveTo(0,i*big);x.lineTo(W,i*big);}
+  x.stroke();
+  let pk=0;for(let i=0;i<N;i++){const a=Math.abs(buf[i]);if(a>pk)pk=a;}
+  scale+=(Math.max(400,pk*1.2)-scale)*.04;
+  x.strokeStyle='#22ff88';x.lineWidth=2*d;x.lineJoin='round';x.shadowColor='#22ff88';x.shadowBlur=6*d;x.beginPath();
+  for(let i=0;i<N;i++){const px=i*sx,py=H/2-buf[i]/scale*(H/2)*.9;if(i)x.lineTo(px,py);else x.moveTo(px,py);}
+  x.stroke();x.shadowBlur=0;
+  x.fillStyle='rgba(143,160,196,.8)';x.font=(11*d)+'px system-ui';x.fillText('25 mm/s  \u00b7  gain auto',10*d,H-8*d);
+  requestAnimationFrame(drawEcg);
+}
+
+window.addEventListener('resize',()=>{spark('#sHr',Hh.hr,[cfg.hrLow,cfg.hrHigh],css('--hr'));spark('#sSp',Hh.sp,[cfg.spo2Low],css('--sp'));spark('#sTp',Hh.tp,[cfg.tempHigh],css('--tp'));});
+$('#cfgBtn').onclick=mqOpen;$('#mClose').onclick=()=>$('#modal').classList.remove('show');
+$('#mDev').oninput=updTopics;
+$('#mReset').onclick=()=>{try{localStorage.removeItem('mqcfg');}catch(e){}mq.cfg={...MQ_DEF};mqOpen();};
+$('#mSave').onclick=()=>{
+  const c={host:$('#mHost').value.trim(),port:$('#mPort').value.trim(),dev:$('#mDev').value.trim(),user:$('#mUser').value.trim(),pass:$('#mPass').value};
+  if(!c.host||!c.port||!c.dev||!c.user)return toast('Fill in host, port, device ID and username');
+  mq.cfg=c;try{localStorage.setItem('mqcfg',JSON.stringify(c));}catch(e){}
+  $('#modal').classList.remove('show');mqConnect();toast('Connecting\u2026');
+};
+if(DEMO)$('#cfgBtn').style.display='none';
+mqConnect();
+fillInputs(DEF);
+pollData();pollEcg();pollEvents();requestAnimationFrame(drawEcg);
+</script>
+</body>
+</html>
